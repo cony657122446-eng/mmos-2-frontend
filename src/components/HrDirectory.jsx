@@ -1,7 +1,7 @@
 import React from 'react';
 import { displayText } from '../data/displayText';
 import { Alert, Avatar, Button, Card, Col, DatePicker, Descriptions, Empty, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Space, Statistic, Table, Tabs, Tag, Timeline, message } from 'antd';
-import { ApartmentOutlined, ArrowRightOutlined, CheckCircleOutlined, IdcardOutlined, PlusOutlined, SearchOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, CheckCircleOutlined, PlusOutlined, SearchOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { getHrView, hrAction, subscribeHr } from '../data/hrWorkspace';
 import { TrainingAction } from './HrWorkflow';
@@ -26,44 +26,40 @@ function useDirectoryData(role) {
 }
 
 const titles = {
-  'hr-overview': ['人事总览', '从培训到入职，查看人员与办理进度。'],
+  'department-workbench': ['部门工作台', '查看本部门的培训进度与入职事项。'],
   'people-master': ['人员主库', '查看已建档人员的当前任职、用工状态与账号信息。'],
   'hr-organization': ['组织管理', '统一维护部门结构、工作地点与岗位业务信息。'],
   'people-external': ['外部人员表', '当前正在项目工作的外部兼职人员。'],
   'project-people': ['在项人员', '按项目查看当前人员、培训阶段与入职办理异常。'],
 };
 
-export default function HrDirectory({ page = 'hr-overview', role = '人事', onNavigate, onRoleChange, projectId }) {
+export default function HrDirectory({ page = 'people-master', role = '人事', onNavigate, onRoleChange, projectId }) {
   const { view, error, refresh } = useDirectoryData(role);
-  const [title, subtitle] = titles[page] || titles['hr-overview'];
-  const allowed = role === '部门经理' ? page === 'hr-overview' : page === 'hr-organization' ? role === '人事' : page === 'people-master' ? ['人事','HR','PMO','财务'].includes(role) : roles.includes(role) || role === '项目助理';
+  const [title, subtitle] = titles[page] || titles['people-master'];
+  const allowed = role === '部门经理' ? page === 'department-workbench' : page === 'hr-organization' ? role === '人事' : page === 'people-master' ? ['人事','HR','PMO','财务'].includes(role) : roles.includes(role) || role === '项目助理';
   return <div className="hr-page">
     <div className="hr-page-heading"><div><p className="eyebrow">人事 · 基础管理</p><h1>{title}</h1><p className="subtitle">{subtitle}</p></div>{onRoleChange && <div className="hr-identity"><span>当前身份</span><Select aria-label="人事当前身份" value={role} onChange={onRoleChange} options={roles.map(value => ({ value, label: roleLabel(value) }))} /></div>}</div>
     <div className="hr-scope"><span><span className="hr-live-dot" />人员信息</span><span>{role === '人事' ? '公司范围' : role === 'PMO' ? '全部项目人员' : role === '财务' ? '财务业务涉及人员' : role === '部门经理' ? '本部门候选及入职办理' : '本人获授权项目'}</span></div>
-    {!allowed ? <Alert type="warning" showIcon title="当前身份无此页面访问权限" description="请通过项目人员入口查看获授权的人员摘要。" /> : error ? <Alert type="error" showIcon title="人事数据读取失败" description={error} action={<Button onClick={refresh}>重试</Button>} /> : !view ? <Card loading /> : page === 'hr-organization' ? <Organization view={view} role={role} refresh={refresh} /> : page === 'people-master' ? <MasterList view={view} role={role} refresh={refresh} onNavigate={onNavigate} /> : page === 'people-external' ? <ExternalList view={view} onNavigate={onNavigate} /> : page === 'project-people' ? <ProjectPeople view={view} role={role} refresh={refresh} onNavigate={onNavigate} projectId={projectId} /> : <Overview view={view} role={role} onNavigate={onNavigate} />}
+    {!allowed ? <Alert type="warning" showIcon title="当前身份无此页面访问权限" description="请通过项目人员入口查看获授权的人员摘要。" /> : error ? <Alert type="error" showIcon title="人事数据读取失败" description={error} action={<Button onClick={refresh}>重试</Button>} /> : !view ? <Card loading /> : page === 'hr-organization' ? <Organization view={view} role={role} refresh={refresh} /> : page === 'people-master' ? <MasterList view={view} role={role} refresh={refresh} onNavigate={onNavigate} /> : page === 'people-external' ? <ExternalList view={view} onNavigate={onNavigate} /> : page === 'project-people' ? <ProjectPeople view={view} role={role} refresh={refresh} onNavigate={onNavigate} projectId={projectId} /> : <DepartmentWorkbench view={view} onNavigate={onNavigate} />}
   </div>;
 }
 
-function Overview({ view, role, onNavigate }) {
-  const people = view.people || [], projectPeople = view.projectPeople || [], onboarding = ['人事', '部门经理'].includes(role) ? view.onboarding || [] : (view.projectPeople || []).filter(p => p.checklistCreated);
-  const training = (['人事', '部门经理'].includes(role) ? view.candidates || [] : projectPeople).filter(p => ['第1天', '第2天'].includes(p.trainingStage));
+function DepartmentWorkbench({ view, onNavigate }) {
+  const onboarding = view.onboarding || [];
+  const training = (view.candidates || []).filter(person => ['第1天', '第2天'].includes(person.trainingStage));
   const metrics = [
-    ['已建档人员', people.length, ['PM', 'PA', '项目助理'].includes(role) ? '查看项目人员' : '人员主库', ['PM', 'PA', '项目助理'].includes(role) ? 'project-people' : 'people-master', <IdcardOutlined />],
-    ['正在培训', training.length, '培训进度', ['人事', '部门经理'].includes(role) ? 'hr-candidates' : 'project-people', <TeamOutlined />],
-    ['待办理入职', onboarding.filter(p => !['已完成', '已终止'].includes(p.checklistStatus)).length, '入职清单', 'hr-onboarding', <CheckCircleOutlined />],
-    ['当前外部人员', (view.external || []).length, '外部人员', 'people-external', <UserOutlined />],
+    ['正在培训', training.length, '培训进度', 'hr-candidates', <TeamOutlined />],
+    ['待办理入职', onboarding.filter(person => !['已完成', '已终止'].includes(person.checklistStatus)).length, '入职清单', 'hr-onboarding', <CheckCircleOutlined />],
   ];
-  const entries = role === '部门经理' ? [['候选人库', '本部门培训评定', 'hr-candidates', <UserOutlined />], ['入职清单', '本部门入职异常跟进', 'hr-onboarding', <CheckCircleOutlined />], ['我的待办', '本部门需要跟进的事项', 'todos', <CheckCircleOutlined />]] : [
-    ...(role === '人事' ? [['组织管理', '部门、工作地点及岗位清单', 'hr-organization', <ApartmentOutlined />], ['人员主库', '已建档人员与任职信息', 'people-master', <IdcardOutlined />], ['候选人库', '查看来源、培训状态与结果评定', 'hr-candidates', <UserOutlined />], ['入职资料表', '招聘编号自动匹配及资料核对', 'hr-intakes', <IdcardOutlined />]] : []),
-    ...(role === '人事' ? [['人员合同管理', '合同与协议、原件归档及历史维护', 'hr-personnel-contracts', <IdcardOutlined />]] : []),
-    ['在项人员', '当前项目人员与入职异常', 'project-people', <TeamOutlined />],
-    ...(['人事', 'PM', '部门经理'].includes(role) ? [['入职清单', '入职意愿、准入条件与办理进度', 'hr-onboarding', <CheckCircleOutlined />]] : []),
-    ['外部人员表', '当前在项兼职人员及项目', 'people-external', <UserOutlined />],
+  const entries = [
+    ['候选人库', '本部门培训评定', 'hr-candidates', <UserOutlined />],
+    ['入职清单', '本部门入职异常跟进', 'hr-onboarding', <CheckCircleOutlined />],
+    ['我的待办', '本部门需要跟进的事项', 'todos', <CheckCircleOutlined />],
   ];
   const anomalyPeople = onboarding.filter(p => p.anomalies?.length || p.abandoned || p.assignmentMissingFields?.length || p.exitFollowup);
   return <>
-    <div className="hr-stats">{metrics.filter((_, index) => role !== '部门经理' || [1, 2].includes(index)).map(([name, value, label, target, icon], i) => <Card key={name}><div className="hr-stat-icon" data-tone={i}>{icon}</div><Statistic title={name} value={value} suffix="人" /><Button type="link" size="small" onClick={() => onNavigate?.(target)}>{label}<ArrowRightOutlined /></Button></Card>)}</div>
-    <Row gutter={[16, 16]}><Col xs={24} xl={role === '部门经理' ? 24 : 16}><Card title="工作入口"><div className="hr-entry-grid">{entries.map(([name, desc, target, icon]) => <Button className="hr-entry" key={target} onClick={() => onNavigate?.(target)}><span className="hr-entry-icon">{icon}</span><span><strong>{name}</strong><small>{desc}</small></span><ArrowRightOutlined /></Button>)}</div></Card></Col>{role !== '部门经理' && <Col xs={24} xl={8}><Card title="项目人员概况" className="hr-overview-summary"><div className="hr-summary-number"><strong>{unique(projectPeople.map(p => p.id)).length}</strong><span>名当前关联人员</span></div>{['在职', '待入职', '离职中', '已离职'].map(status => <div className="hr-summary-row" key={status}>{tag(status)}<b>{people.filter(p => p.employmentStatus === status).length} 人</b></div>)}<div className="hr-overview-note">项目关联人员按人去重，人员主库仅包含建档成功记录。</div></Card></Col>}</Row>
+    <div className="hr-stats">{metrics.map(([name, value, label, target, icon], i) => <Card key={name}><div className="hr-stat-icon" data-tone={i}>{icon}</div><Statistic title={name} value={value} suffix="人" /><Button type="link" size="small" onClick={() => onNavigate?.(target)}>{label}<ArrowRightOutlined /></Button></Card>)}</div>
+    <Card title="工作入口"><div className="hr-entry-grid">{entries.map(([name, desc, target, icon]) => <Button className="hr-entry" key={target} onClick={() => onNavigate?.(target)}><span className="hr-entry-icon">{icon}</span><span><strong>{name}</strong><small>{desc}</small></span><ArrowRightOutlined /></Button>)}</div></Card>
     <Card className="hr-section" title="需要跟进的入职事项" extra={<Button type="link" onClick={() => onNavigate?.('hr-onboarding')}>查看入职清单 <ArrowRightOutlined /></Button>}><Table rowKey="id" size="small" dataSource={anomalyPeople} pagination={{ pageSize: 5, hideOnSinglePage: true }} scroll={{ x: 700 }} locale={{ emptyText: <Empty description="当前范围暂无需跟进事项" /> }} columns={[{ title: '姓名', dataIndex: 'name', width: 130 }, { title: '所在项目', render: (_, p) => (p.projectNames || []).join('、') || '待关联' }, { title: '入职异常', render: (_, p) => <Space wrap>{p.anomalies?.map(a => <Tag color="warning" key={a}>{a}</Tag>)}</Space> }, { title: '办理状态', dataIndex: 'checklistStatus', render: tag, width: 120 }]} /></Card>
   </>;
 }

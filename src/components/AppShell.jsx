@@ -23,7 +23,6 @@ const navigationSections = [
   },
   {
     id: 'people', label: '人事', items: [
-      { id: 'hr-overview', label: '人事总览', icon: UsersRound },
       { id: 'people-master', label: '人员主库', icon: ClipboardList },
       { id: 'hr-personnel-contracts', label: '人员合同管理', icon: FileText },
       { id: 'hr-organization', label: '组织管理', icon: BriefcaseBusiness },
@@ -55,7 +54,7 @@ const pageTitles = { 'hr-renewals':'续签管理', 'finance-settlement':'兼职�
   'hr-personnel-contracts': '人员合同管理',
   ...Object.fromEntries(HR_CHANGE_TYPES.map(item => [item.page, item.title])),
   overview: '工作台', requirements: '需求列表', projects: '项目主库', initiation: '立项申请', trial: '试标管理', quotation: '报价管理', 'output-attendance': '产出与出勤', acceptance: '验收管理',
-  'hr-organization':'组织管理', 'hr-candidates':'候选人库', 'hr-onboarding':'入职清单', 'hr-intakes':'入职资料表', 'hr-delivery-line-changes':'交付线变更记录', 'people-external':'外部人员', 'project-people':'在项人员', 'project-intern-pool':'待分配人员', 'hr-overview': '人事总览', 'people-master': '人员主库', 'people-changes': '人事变动', 'finance-customers': '客户主库', 'finance-invoices': '发票与回款', 'finance-journal': '银行流水与日记账', 'finance-costs': '职位成本', 'finance-approvals': '财务审批记录', 'finance-contracts': '公司合同管理', 'expense-ledger': '报销台账', todos: '待办列表',
+  'hr-organization':'组织管理', 'hr-candidates':'候选人库', 'hr-onboarding':'入职清单', 'hr-intakes':'入职资料表', 'hr-delivery-line-changes':'交付线变更记录', 'people-external':'外部人员', 'project-people':'在项人员', 'project-intern-pool':'待分配人员', 'people-master': '人员主库', 'people-changes': '人事变动', 'finance-customers': '客户主库', 'finance-invoices': '发票与回款', 'finance-journal': '银行流水与日记账', 'finance-costs': '职位成本', 'finance-approvals': '财务审批记录', 'finance-contracts': '公司合同管理', 'expense-ledger': '报销台账', todos: '待办列表',
 };
 
 export function getPageTitle(id) { return pageTitles[id] || '工作台'; }
@@ -72,7 +71,7 @@ function navigationForRole(role) {
     const people = navigationSections.find(section => section.id === 'people');
     return [navigationSections.find(section => section.id === 'recruitment'), {
       ...people,
-      items: people.items.filter(item => ['hr-overview', 'hr-candidates'].includes(item.id)),
+      items: people.items.filter(item => item.id === 'hr-candidates'),
       management: { ...people.management, items: people.management.items.filter(item => item.id === 'hr-onboarding') },
     }];
   }
