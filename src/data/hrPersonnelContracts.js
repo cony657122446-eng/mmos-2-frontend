@@ -128,7 +128,7 @@ export function projectPersonnelContracts(state, people, role, day) {
       canPreview, canManage: hr, canExport: hr,
     };
     if (hr) {
-      const detailFields = ['evidence', 'openEndedEvidence', 'replacesId', 'termination', 'terminations', 'archiveError', 'updatedAt'];
+      const detailFields = ['evidence', 'openEndedEvidence', 'replacesId', 'termination', 'terminations', 'archiveError', 'updatedAt', 'renderMode', 'templateId', 'templateName', 'templateVersionId', 'templateVersionNo', 'dispatchRuleId', 'dispatchRuleName', 'dispatchBatchId', 'crossPageSealApplied', 'renderedFields', 'manualOverrideKeys', 'templateSwitchReason', 'fadadaState', 'launchReference'];
       Object.assign(summary, Object.fromEntries(detailFields.filter(key => record[key] !== undefined).map(key => [key, copy(record[key])])));
       summary.history = (record.history || []).map(entry => ({
         at: entry.at, actor: entry.actor, type: entry.type, reason: entry.reason, version: entry.version,
